@@ -49,47 +49,62 @@ Proyek ini bertujuan untuk meningkatkan efisiensi operasional dan pelayanan pela
 ### Pembuatan Database dan Tabel
 
 **-Penjelasan :**
-`CREATE DATABASE TokoSepatuDB;`
 
-`USE TokoSepatuDB;`
+`CREATE DATABASE TokoSepatuDB;
 
-`CREATE TABLE Pelanggan (`
-    `PelangganID INT AUTO_INCREMENT PRIMARY KEY,`
-    `NamaDepan VARCHAR(50) NOT NULL,`
-    `NamaBelakang VARCHAR(50) NOT NULL,`
-    `Email VARCHAR(100) UNIQUE NOT NULL,`
-    `Telepon VARCHAR(20) NOT NULL`
-`);`
+USE TokoSepatuDB;
 
-`CREATE TABLE Produk (`
-    `ProdukID INT AUTO_INCREMENT PRIMARY KEY,`
-    `NamaProduk VARCHAR(100) NOT NULL,`
-    `Merek VARCHAR(50) NOT NULL,`
-    `Ukuran INT NOT NULL,`
-    `Harga DECIMAL(10, 2) NOT NULL,`
-    `Stok INT NOT NULL CHECK (Stok >= 0)`
-`);`
+CREATE TABLE Pelanggan (
+    PelangganID INT AUTO_INCREMENT PRIMARY KEY,
+    NamaDepan VARCHAR(50) NOT NULL,
+    NamaBelakang VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    Telepon VARCHAR(20) NOT NULL
+);
 
-`CREATE TABLE Pesanan (`
-    `PesananID INT AUTO_INCREMENT PRIMARY KEY,`
-    `PelangganID INT NOT NULL,`
-    `TanggalPesanan DATETIME NOT NULL,`
-    `TotalHarga DECIMAL(10, 2) NOT NULL,`
-    `CONSTRAINT FK_PelangganID FOREIGN KEY (PelangganID) REFERENCES Pelanggan(PelangganID)`
-`);`
+CREATE TABLE Produk (
+    ProdukID INT AUTO_INCREMENT PRIMARY KEY,
+    NamaProduk VARCHAR(100) NOT NULL,
+    Merek VARCHAR(50) NOT NULL,
+    Ukuran INT NOT NULL,
+    Harga DECIMAL(10, 2) NOT NULL,
+    Stok INT NOT NULL CHECK (Stok >= 0)
+);
 
-`CREATE TABLE DetailPesanan (`
-    `DetailPesananID INT AUTO_INCREMENT PRIMARY KEY,`
-    `PesananID INT NOT NULL,`
-    `ProdukID INT NOT NULL,`
-    `Jumlah INT NOT NULL CHECK (Jumlah > 0),`
-    `HargaSatuan DECIMAL(10, 2) NOT NULL,`
-    `CONSTRAINT FK_PesananID FOREIGN KEY (PesananID) REFERENCES Pesanan(PesananID),`
-    `CONSTRAINT FK_ProdukID FOREIGN KEY (ProdukID) REFERENCES Produk(ProdukID)`
-`);`
+CREATE TABLE Pesanan (
+    PesananID INT AUTO_INCREMENT PRIMARY KEY,
+    PelangganID INT NOT NULL,
+    TanggalPesanan DATETIME NOT NULL,
+    TotalHarga DECIMAL(10, 2) NOT NULL,
+    CONSTRAINT FK_PelangganID FOREIGN KEY (PelangganID) REFERENCES Pelanggan(PelangganID)
+);
+
+CREATE TABLE DetailPesanan (
+    DetailPesananID INT AUTO_INCREMENT PRIMARY KEY,
+    PesananID INT NOT NULL,
+    ProdukID INT NOT NULL,
+    Jumlah INT NOT NULL CHECK (Jumlah > 0),
+    HargaSatuan DECIMAL(10, 2) NOT NULL,
+    CONSTRAINT FK_PesananID FOREIGN KEY (PesananID) REFERENCES Pesanan(PesananID),
+    CONSTRAINT FK_ProdukID FOREIGN KEY (ProdukID) REFERENCES Produk(ProdukID)
+);`
 
 *CREATE DATABASE: Membuat basis data baru dengan nama TokoSepatuDB.
 
 *USE TokoSepatuDB: Menggunakan basis data TokoSepatuDB untuk operasi selanjutnya.
 
 *CREATE TABLE: Membuat tabel-tabel utama yang terdiri dari Pelanggan, Produk, Pesanan, dan DetailPesanan dengan struktur yang sudah ditentukan.
+
+### View
+
+`CREATE VIEW RingkasanPesanan AS
+SELECT p.PesananID, p.TanggalPesanan, pl.NamaDepan, pl.NamaBelakang, pl.Email, pr.NamaProduk, dp.Jumlah, dp.HargaSatuan, (dp.Jumlah * dp.HargaSatuan) AS TotalHarga
+FROM Pesanan p
+INNER JOIN Pelanggan pl ON p.PelangganID = pl.PelangganID
+INNER JOIN DetailPesanan dp ON p.PesananID = dp.PesananID
+INNER JOIN Produk pr ON dp.ProdukID = pr.ProdukID;
+`
+
+**Penjelasan :**
+
+*CREATE VIEW: Membuat view bernama RingkasanPesanan yang menyediakan ringkasan pesanan dengan informasi seperti ID pesanan, tanggal pesanan, nama pelanggan, email, nama produk, jumlah barang, harga satuan, dan total harga.
